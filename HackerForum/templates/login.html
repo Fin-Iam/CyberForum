@@ -1,0 +1,333 @@
+
+{% extends "base.html" %}
+
+{% block title %}🍄 Mystic Portal - Enter the Realm 🧙‍♂️{% endblock %}
+
+{% block content %}
+<style>
+    .mystic-portal {
+        background: linear-gradient(45deg, #ff006e, #fb5607, #ffbe0b, #8338ec, #3a86ff);
+        background-size: 400% 400%;
+        animation: psychedelic-bg 8s ease infinite;
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+
+    @keyframes psychedelic-bg {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .portal-container {
+        background: rgba(0, 0, 0, 0.8);
+        border-radius: 20px;
+        border: 3px solid #ff006e;
+        box-shadow: 0 0 30px #8338ec, inset 0 0 30px rgba(255, 0, 110, 0.3);
+        animation: portal-glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes portal-glow {
+        0% { box-shadow: 0 0 30px #8338ec, inset 0 0 30px rgba(255, 0, 110, 0.3); }
+        100% { box-shadow: 0 0 50px #ff006e, inset 0 0 50px rgba(131, 56, 236, 0.5); }
+    }
+
+    .mushroom-wizard {
+        font-size: 4rem;
+        text-shadow: 0 0 20px #ffbe0b;
+        animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .mystical-title {
+        background: linear-gradient(45deg, #ff006e, #ffbe0b, #8338ec);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2.5rem;
+        font-weight: bold;
+        text-shadow: 0 0 30px rgba(255, 190, 11, 0.8);
+        animation: title-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes title-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .magic-form {
+        background: rgba(131, 56, 236, 0.1);
+        border: 2px solid #8338ec;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        animation: form-shimmer 6s linear infinite;
+    }
+
+    @keyframes form-shimmer {
+        0% { border-color: #8338ec; }
+        25% { border-color: #ff006e; }
+        50% { border-color: #ffbe0b; }
+        75% { border-color: #3a86ff; }
+        100% { border-color: #8338ec; }
+    }
+
+    .spell-textarea {
+        background: rgba(0, 0, 0, 0.7) !important;
+        border: 2px solid #ff006e !important;
+        color: #ffbe0b !important;
+        font-family: 'Courier New', monospace;
+        text-shadow: 0 0 5px #ffbe0b;
+    }
+
+    .spell-textarea:focus {
+        border-color: #8338ec !important;
+        box-shadow: 0 0 15px #8338ec !important;
+        background: rgba(131, 56, 236, 0.1) !important;
+    }
+
+    .wizard-button {
+        background: linear-gradient(45deg, #ff006e, #8338ec);
+        border: none;
+        color: white;
+        font-weight: bold;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        animation: button-magic 3s ease-in-out infinite;
+        transition: all 0.3s ease;
+    }
+
+    @keyframes button-magic {
+        0%, 100% { box-shadow: 0 0 20px #ff006e; }
+        50% { box-shadow: 0 0 30px #8338ec; }
+    }
+
+    .wizard-button:hover {
+        transform: scale(1.05);
+        background: linear-gradient(45deg, #8338ec, #ffbe0b);
+    }
+
+    .magic-instructions {
+        background: rgba(255, 190, 11, 0.1);
+        border: 2px solid #ffbe0b;
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }
+
+    .psychedelic-text {
+        color: #ffbe0b;
+        text-shadow: 0 0 10px #ffbe0b;
+    }
+
+    .trippy-icon {
+        animation: spin-colors 4s linear infinite;
+    }
+
+    @keyframes spin-colors {
+        0% { color: #ff006e; transform: rotate(0deg); }
+        25% { color: #ffbe0b; transform: rotate(90deg); }
+        50% { color: #8338ec; transform: rotate(180deg); }
+        75% { color: #3a86ff; transform: rotate(270deg); }
+        100% { color: #ff006e; transform: rotate(360deg); }
+    }
+
+    .cosmic-border {
+        border: 2px solid;
+        border-image: linear-gradient(45deg, #ff006e, #ffbe0b, #8338ec, #3a86ff) 1;
+        animation: border-flow 4s linear infinite;
+    }
+
+    @keyframes border-flow {
+        0% { border-image-source: linear-gradient(45deg, #ff006e, #ffbe0b, #8338ec, #3a86ff); }
+        25% { border-image-source: linear-gradient(45deg, #ffbe0b, #8338ec, #3a86ff, #ff006e); }
+        50% { border-image-source: linear-gradient(45deg, #8338ec, #3a86ff, #ff006e, #ffbe0b); }
+        75% { border-image-source: linear-gradient(45deg, #3a86ff, #ff006e, #ffbe0b, #8338ec); }
+        100% { border-image-source: linear-gradient(45deg, #ff006e, #ffbe0b, #8338ec, #3a86ff); }
+    }
+</style>
+
+<div class="mystic-portal">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="portal-container p-4">
+                    <!-- Mystical Header -->
+                    <div class="text-center mb-4">
+                        <div class="mushroom-wizard">🍄🧙‍♂️✨🔮🧙‍♀️🍄</div>
+                        <h1 class="mystical-title">Enter the Mystic Realm</h1>
+                        <p class="psychedelic-text h5">
+                            <i class="trippy-icon fas fa-magic"></i>
+                            Authenticate with the Ancient Art of PGP Cryptography
+                            <i class="trippy-icon fas fa-magic"></i>
+                        </p>
+                    </div>
+
+                    <div class="row">
+                        <!-- Magical Instructions -->
+                        <div class="col-lg-6">
+                            <div class="magic-instructions p-4 mb-4">
+                                <h5 class="psychedelic-text mb-3">
+                                    <i class="trippy-icon fas fa-scroll"></i> Wizard's Spellbook
+                                </h5>
+                                
+                                <div class="mb-4">
+                                    <h6 class="text-warning">🌟 Step 1: Craft Your Magical Message</h6>
+                                    <p class="text-light small">
+                                        Channel your energy into a message to sign:
+                                        <code class="text-warning">"Enter the realm 2025-09-07 portal-key"</code>
+                                    </p>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6 class="text-info">🔮 Step 2: Cast the Signature Spell</h6>
+                                    <p class="text-light small">
+                                        Use your PGP grimoire to weave the signature:
+                                    </p>
+                                    <div class="cosmic-border p-2 rounded">
+                                        <code class="psychedelic-text small">
+                                            gpg --armor --detach-sign --output spell.sig message.txt
+                                        </code>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6 class="text-success">🗝️ Step 3: Reveal Your Mystical Key</h6>
+                                    <p class="text-light small">Summon your public key essence:</p>
+                                    <div class="cosmic-border p-2 rounded">
+                                        <code class="psychedelic-text small">
+                                            gpg --armor --export wizard@mysticalrealm.com
+                                        </code>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert" style="background: rgba(255, 190, 11, 0.2); border-color: #ffbe0b; color: #ffbe0b;">
+                                    <i class="fas fa-exclamation-triangle trippy-icon"></i>
+                                    <strong>Sacred Warning:</strong> Your signature proves your mystical identity 
+                                    without revealing your private essence. Guard your private key like a dragon guards treasure!
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Portal Form -->
+                        <div class="col-lg-6">
+                            <div class="magic-form p-4">
+                                <h5 class="text-center mb-4 psychedelic-text">
+                                    🌈 Portal Activation Ritual 🌈
+                                </h5>
+                                
+                                <form method="POST">
+                                    <div class="mb-3">
+                                        <label for="public_key" class="form-label psychedelic-text">
+                                            <i class="trippy-icon fas fa-key"></i> Your Mystical Public Key
+                                        </label>
+                                        <textarea class="form-control spell-textarea font-monospace" 
+                                                  id="public_key" name="public_key" rows="6" required
+                                                  placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----
+🔮 Paste your enchanted public key here 🔮
+-----END PGP PUBLIC KEY BLOCK-----"></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="signed_message" class="form-label psychedelic-text">
+                                            <i class="trippy-icon fas fa-scroll"></i> Sacred Message
+                                        </label>
+                                        <textarea class="form-control spell-textarea" 
+                                                  id="signed_message" name="signed_message" rows="2" required
+                                                  placeholder="Enter the realm 2025-09-07 portal-key"></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="signature" class="form-label psychedelic-text">
+                                            <i class="trippy-icon fas fa-magic"></i> Cryptographic Spell Signature
+                                        </label>
+                                        <textarea class="form-control spell-textarea font-monospace" 
+                                                  id="signature" name="signature" rows="5" required
+                                                  placeholder="-----BEGIN PGP SIGNATURE-----
+✨ Your magical signature goes here ✨
+-----END PGP SIGNATURE-----"></textarea>
+                                    </div>
+                                    
+                                    <!-- Mystical CAPTCHA -->
+                                    <div class="mb-4">
+                                        <label class="form-label psychedelic-text">
+                                            <i class="trippy-icon fas fa-eye"></i> Prove You're Not a Digital Goblin
+                                        </label>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <img src="data:image/png;base64,{{ captcha_image }}" 
+                                                     alt="Mystical Challenge" 
+                                                     class="img-fluid cosmic-border rounded"
+                                                     style="background: linear-gradient(45deg, #ff006e, #8338ec);">
+                                                <input type="hidden" name="captcha_id" value="{{ captcha_id }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="text" 
+                                                       class="form-control spell-textarea" 
+                                                       name="captcha_answer" 
+                                                       placeholder="🔮 Decode the runes" 
+                                                       required>
+                                                <small class="text-warning">
+                                                    Decipher the mystical symbols
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn wizard-button btn-lg">
+                                            <i class="fas fa-magic me-2"></i>🍄 Open the Portal 🍄
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Helpful Grimoire Section -->
+                    <div class="row justify-content-center mt-4">
+                        <div class="col-lg-10">
+                            <div class="magic-instructions p-4">
+                                <h5 class="text-center psychedelic-text mb-4">
+                                    <i class="trippy-icon fas fa-book-open"></i> Beginner Wizard's Grimoire <i class="trippy-icon fas fa-book-open"></i>
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="text-success">🧙‍♂️ First Time Casting PGP Spells?</h6>
+                                        <p class="text-light small">
+                                            Summon your first magical key:
+                                        </p>
+                                        <div class="cosmic-border p-2 rounded mb-3">
+                                            <code class="psychedelic-text small">
+                                                gpg --full-generate-key
+                                            </code>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-info">🔮 Recommended Mystical Tools</h6>
+                                        <ul class="list-unstyled text-light small">
+                                            <li><i class="fas fa-terminal text-warning"></i> GnuPG (Command Wizardry)</li>
+                                            <li><i class="fas fa-envelope text-success"></i> Thunderbird + Enigmail</li>
+                                            <li><i class="fab fa-windows text-info"></i> Gpg4win (Windows Realm)</li>
+                                            <li><i class="fab fa-apple text-warning"></i> GPG Suite (Apple Dimension)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert text-center mt-3" style="background: rgba(131, 56, 236, 0.2); border-color: #8338ec; color: #ffbe0b;">
+                                    <i class="trippy-icon fas fa-star"></i>
+                                    <strong>Welcome New Wizard!</strong> 
+                                    Your PGP key will be automatically registered in our mystical realm when you first authenticate. 
+                                    Your wizard name will be extracted from your key's magical UID.
+                                    <i class="trippy-icon fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

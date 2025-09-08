@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}{{ room.name }} - CyberForum{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Room Header -->
+    <div class="col-12 mb-4">
+        <div class="card bg-dark border-success">
+            <div class="card-header bg-success text-dark">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-hashtag me-2"></i>{{ room.name }}
+                    </h4>
+                    <div>
+                        <span class="badge bg-dark">
+                            <i class="fas fa-comments me-1"></i>{{ forum_posts|length }} posts
+                        </span>
+                        <span class="badge bg-dark">
+                            <i class="fas fa-comment-dots me-1"></i>{{ chat_messages|length }} messages
+                        </span>
+                    </div>
+                </div>
+                {% if room.description %}
+                    <p class="mb-0 mt-2">{{ room.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Forum Posts Column -->
+    <div class="col-lg-8">
+        <div class="card bg-dark border-success">
+            <div class="card-header bg-success text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Forum Posts
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Create New Post Form -->
+                {% if current_user %}
+                <div class="mb-4">
+                    <button class="btn btn-success w-100" type="button" data-bs-toggle="collapse" data-bs-target="#newPostForm">
+                        <i class="fas fa-plus me-2"></i>Create New Post
+                    </button>
+                    
+                    <div class="collapse mt-3" id="newPostForm">
+                        <form method="POST" action="{{ url_for('create_post', room_id=room.id) }}" class="border border-secondary rounded p-3">
+                            <div class="mb-3">
+                                <label for="title" class="form-label text-success">Title</label>
+                                <input type="text" class="form-control bg-dark text-light border-secondary" 
+                                       id="title" name="title" required maxlength="200">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="content" class="form-label text-success">Content</label>
+                                <textarea class="form-control bg-dark text-light border-secondary" 
+                                          id="content" name="content" rows="5" required></textarea>
+                            </div>
+                            
+                            <!-- CAPTCHA -->
+                            <div class="mb-3">
+                                <label class="form-label text-success">Anti-Bot Verification</label>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <img src="data:image/png;base64,{{ captcha_image }}" 
+                                             alt="CAPTCHA" class="img-fluid border border-secondary rounded">
+                                        <input type="hidden" name="captcha_id" value="{{ captcha_id }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-control bg-dark text-light border-secondary" 
+                                               name="captcha_answer" placeholder="Enter CAPTCHA text" required>
+                                        <small class="form-text text-muted">Enter the text shown in the image</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane me-2"></i>Create Post
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Forum Posts List -->
+                {% if forum_posts %}
+                    {% for post in forum_posts %}
+                        <div class="post-item mb-4 p-3 border border-secondary rounded hover-highlight {% if post.is_pinned %}border-warning{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="text-success mb-1">
+                                    {% if post.is_pinned %}
+                                        <i class="fas fa-thumbtack text-warning me-1" title="Pinned Post"></i>
+                                    {% endif %}
+                                    <a href="{{ url_for('view_post', post_id=post.id) }}" 
+                                       class="text-success text-decoration-none">
+                                        {{ post.title }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ post.created_at.strftime('%m/%d %H:%M') }}
+                                </small>
+                            </div>
+                            
+                            <p class="text-light mb-2">
+                                {{ post.content[:150] }}{% if post.content|length > 150 %}...{% endif %}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-user-shield me-1"></i>{{ post.author.username }}
+                                </small>
+                                <div>
+                                    {% if post.replies %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-reply me-1"></i>{{ post.replies|length }}
+                                        </span>
+                                    {% endif %}
+                                    {% if post.is_pinned %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-thumbtack me-1"></i>Pinned
+                                        </span>
+                                    {% endif %}
+                                    <a href="{{ url_for('view_post', post_id=post.id) }}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-eye me-1"></i>View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <h6>No posts in this room yet</h6>
+                        {% if current_user %}
+                            <p>Be the first to start a discussion!</p>
+                        {% else %}
+                            <p>
+                                <a href="{{ url_for('login') }}" class="text-success">Login</a> 
+                                to create the first post.
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Column -->
+    <div class="col-lg-4">
+        <div class="card bg-dark border-info" style="height: 600px;">
+            <div class="card-header bg-info text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-comment-dots me-2"></i>Live Chat
+                </h6>
+            </div>
+            <div class="card-body d-flex flex-column p-0">
+                <!-- Chat Messages -->
+                <div class="flex-grow-1 overflow-auto p-3" style="max-height: 400px;">
+                    {% if chat_messages %}
+                        {% for message in chat_messages %}
+                            <div class="chat-message mb-2">
+                                <small class="text-success fw-bold">
+                                    {{ message.author.username }}
+                                </small>
+                                <small class="text-muted ms-2">
+                                    {{ message.created_at.strftime('%H:%M') }}
+                                </small>
+                                <div class="text-light small mt-1">
+                                    {{ message.content }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="fas fa-comment fa-2x mb-2"></i>
+                            <p class="small">No messages yet.<br>Start the conversation!</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Chat Input Form -->
+                {% if current_user %}
+                <div class="border-top border-secondary p-3">
+                    <form method="POST" action="{{ url_for('send_chat_message', room_id=room.id) }}">
+                        <div class="mb-2">
+                            <textarea class="form-control form-control-sm bg-dark text-light border-secondary" 
+                                      name="message" rows="2" placeholder="Type your message..." required></textarea>
+                        </div>
+                        
+                        <!-- Mini CAPTCHA for chat -->
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <img src="data:image/png;base64,{{ captcha_image }}" 
+                                     alt="CAPTCHA" class="img-fluid border border-secondary rounded" 
+                                     style="max-height: 40px;">
+                                <input type="hidden" name="captcha_id" value="{{ captcha_id }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" 
+                                       name="captcha_answer" placeholder="CAPTCHA" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-info btn-sm w-100">
+                            <i class="fas fa-paper-plane me-1"></i>Send
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="border-top border-secondary p-3 text-center">
+                    <small class="text-muted">
+                        <a href="{{ url_for('login') }}" class="text-info">Login</a> to chat
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

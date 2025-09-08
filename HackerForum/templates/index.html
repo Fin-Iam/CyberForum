@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}CyberForum - Secure Threaded Discussions{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Rooms Sidebar -->
+    <div class="col-lg-4">
+        <div class="card bg-dark border-success">
+            <div class="card-header bg-success text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>Discussion Rooms
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if rooms %}
+                    {% for room in rooms %}
+                        <div class="room-item mb-3 p-3 border border-secondary rounded hover-highlight">
+                            <a href="{{ url_for('room', room_id=room.id) }}" class="text-decoration-none">
+                                <h6 class="text-success mb-1">
+                                    <i class="fas fa-hashtag me-1"></i>{{ room.name }}
+                                </h6>
+                                <p class="text-muted small mb-0">{{ room.description or 'No description' }}</p>
+                                <div class="mt-2">
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-comments me-1"></i>
+                                        {{ room.posts|length }} posts
+                                    </span>
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-comment-dots me-1"></i>
+                                        {{ room.chat_messages|length }} messages
+                                    </span>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No rooms available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-8">
+        <div class="card bg-dark border-success">
+            <div class="card-header bg-success text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_posts %}
+                    {% for post in recent_posts %}
+                        <div class="post-preview mb-4 p-3 border border-secondary rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="text-success mb-1">
+                                    <a href="{{ url_for('view_post', post_id=post.id) }}" class="text-success text-decoration-none">
+                                        {{ post.title }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-hashtag me-1"></i>{{ post.room.name }}
+                                </small>
+                            </div>
+                            
+                            <p class="text-light mb-2">
+                                {{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-user-shield me-1"></i>{{ post.author.username }}
+                                    <span class="mx-2">•</span>
+                                    <i class="fas fa-clock me-1"></i>{{ post.created_at.strftime('%Y-%m-%d %H:%M UTC') }}
+                                </small>
+                                <div>
+                                    {% if post.replies %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-reply me-1"></i>{{ post.replies|length }} replies
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <h5>No posts yet</h5>
+                        <p>Be the first to start a discussion!</p>
+                        {% if current_user %}
+                            <p>Visit a room to create your first post.</p>
+                        {% else %}
+                            <p>
+                                <a href="{{ url_for('login') }}" class="text-success">Login with PGP</a> 
+                                to start posting.
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Welcome Section for New Users -->
+{% if not current_user %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-dark border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Welcome to CyberForum
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-success">
+                            <i class="fas fa-shield-alt me-2"></i>Secure Authentication
+                        </h6>
+                        <p class="text-muted">
+                            CyberForum uses PGP key-based authentication instead of traditional passwords. 
+                            This ensures maximum security and privacy for all users.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">
+                            <i class="fas fa-comments me-2"></i>Threaded Discussions
+                        </h6>
+                        <p class="text-muted">
+                            Participate in organized, threaded discussions across multiple rooms. 
+                            Each room combines forum-style posts with real-time chat functionality.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('login') }}" class="btn btn-success">
+                        <i class="fas fa-key me-2"></i>Login with PGP Key
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

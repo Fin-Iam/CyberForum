@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CyberForum - Secure Threaded Discussions{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='hacker-theme.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-success">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-success" href="{{ url_for('index') }}">
+                <i class="fas fa-terminal me-2"></i>CyberForum
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    {% if current_user %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-success" href="#" data-bs-toggle="dropdown">
+                                {% if current_user.role == 'admin' %}
+                                    <i class="fas fa-crown me-1 text-warning" title="Administrator"></i>
+                                {% elif current_user.role == 'moderator' %}
+                                    <i class="fas fa-shield-alt me-1 text-info" title="Moderator"></i>
+                                {% else %}
+                                    <i class="fas fa-user-shield me-1"></i>
+                                {% endif %}
+                                {{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                <li>
+                                    <span class="dropdown-item-text small">
+                                        <i class="fas fa-key me-1"></i>
+                                        {{ current_user.pgp_fingerprint[:16] }}...
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                {% if current_user.role in ['admin', 'moderator'] %}
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('create_room') }}">
+                                        <i class="fas fa-plus me-1"></i>Create Room
+                                    </a>
+                                </li>
+                                {% endif %}
+                                {% if current_user.role == 'admin' %}
+                                <li>
+                                    <span class="dropdown-item-text small text-warning">
+                                        <i class="fas fa-crown me-1"></i>Administrator
+                                    </span>
+                                </li>
+                                {% elif current_user.role == 'moderator' %}
+                                <li>
+                                    <span class="dropdown-item-text small text-info">
+                                        <i class="fas fa-shield-alt me-1"></i>Moderator
+                                    </span>
+                                </li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('logout') }}">
+                                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-success" href="{{ url_for('login') }}">
+                                <i class="fas fa-shield-alt me-1"></i>PGP Login
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark border-top border-success mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-success">
+                        <i class="fas fa-shield-alt me-2"></i>CyberForum
+                    </h6>
+                    <p class="small text-muted">
+                        Secure, threaded discussions with PGP authentication.<br>
+                        Privacy-first, Tor-compatible, no JavaScript required.
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-success">Security Features</h6>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-key text-success me-2"></i>PGP Key Authentication</li>
+                        <li><i class="fas fa-robot text-success me-2"></i>CAPTCHA Bot Protection</li>
+                        <li><i class="fas fa-user-secret text-success me-2"></i>Tor Network Compatible</li>
+                        <li><i class="fas fa-code text-success me-2"></i>No Client-Side JavaScript</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-success">
+            <div class="text-center text-muted small">
+                <p>© 2025 CyberForum - Built with Flask & Bootstrap</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
